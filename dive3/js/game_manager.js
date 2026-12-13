@@ -258,7 +258,12 @@ GameManager.prototype.move = function (direction) {
       self.actuator.updateCurrentlyUnlocked(self.tileTypes);
     } // mode 3
 
-    this.addRandomTile();
+    if (moved) {
+      if (this.cheatEasy) {
+        this.addEasyTile();
+      } else {
+        this.addRandomTile();
+      }
 
     if (!this.movesAvailable()) { // Game over!
       if ((this.gameMode & 3) == 3)
