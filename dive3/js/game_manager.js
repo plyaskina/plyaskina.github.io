@@ -264,6 +264,7 @@ GameManager.prototype.move = function (direction) {
       } else {
         this.addRandomTile();
       }
+    }
 
     if (!this.movesAvailable()) { // Game over!
       if ((this.gameMode & 3) == 3)
