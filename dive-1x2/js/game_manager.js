@@ -26,11 +26,11 @@ GameManager.prototype.setup = function () {
 
   var select = document.gameModeForm.gameModeSelect;
   this.gameMode     = +(select.options[select.selectedIndex].value);
-  this.tileTypes = [1,2,3,5,7];
+  this.tileTypes = [2,3,5,7];
   if (this.gameMode & 1) {
-    this.tileTypes = [1];
+    this.tileTypes = [2];
     this.actuator.updateCurrentlyUnlocked(this.tileTypes);
-    this.tilesSeen = [1];
+    this.tilesSeen = [2];
   } 
 
   this.score        = 0;
@@ -72,7 +72,7 @@ GameManager.prototype.addEasyTile = function () {
         { x: cell.x + 1, y: cell.y - 1 },
         { x: cell.x + 1, y: cell.y + 1 }]);
     }
-    values.push(2);
+    values.push(1);
     value = values[Math.floor(Math.random() * values.length)];
 
     var tile = new Tile(cell, value);
