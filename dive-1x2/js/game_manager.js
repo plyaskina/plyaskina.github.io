@@ -4,6 +4,7 @@ function GameManager(xsize, ysize, InputManager, Actuator, ScoreManager) {
   this.inputManager = new InputManager;
   this.scoreManager = new ScoreManager;
   this.actuator     = new Actuator;
+  this.cheatEasy    = true;
 
   this.startTiles   = 2;
 
@@ -21,7 +22,7 @@ GameManager.prototype.restart = function () {
 
 // Set up the game
 GameManager.prototype.setup = function () {
-  this.grid         = new Grid(this.xsize, this.ysize);
+  this.grid         = new Grid(this.size);
 
   var select = document.gameModeForm.gameModeSelect;
   this.gameMode     = +(select.options[select.selectedIndex].value);
@@ -53,10 +54,36 @@ GameManager.prototype.addStartTiles = function () {
   }
 };
 
+// Adds a well-tempered tile in a random position
+GameManager.prototype.addEasyTile = function () {
+  if (this.grid.cellsAvailable()) {
+    var cell = this.grid.randomAvailableCell();
+
+    // Find good value
+    var values = this.grid.cellValues([
+      { x: cell.x - 1, y: cell.y },
+      { x: cell.x, y: cell.y - 1 },
+      { x: cell.x + 1, y: cell.y },
+      { x: cell.x, y: cell.y + 1 }]);
+    if (values.length == 0) {
+      values = this.grid.cellValues([
+        { x: cell.x - 1, y: cell.y - 1 },
+        { x: cell.x - 1, y: cell.y + 1 },
+        { x: cell.x + 1, y: cell.y - 1 },
+        { x: cell.x + 1, y: cell.y + 1 }]);
+    }
+    values.push(2);
+    value = values[Math.floor(Math.random() * values.length)];
+
+    var tile = new Tile(cell, value);
+    this.grid.insertTile(tile);
+  }
+};
+
 // Adds a tile in a random position
 GameManager.prototype.addRandomTile = function () {
   if (this.grid.cellsAvailable()) {
-    var value = Math.random() < 0.5 ? this.tileTypes[Math.floor(Math.random() * this.tileTypes.length)] : 1;
+    var value = this.tileTypes[Math.floor(Math.random() * this.tileTypes.length)];
     var tile = new Tile(this.grid.randomAvailableCell(), value);
 
     this.grid.insertTile(tile);
@@ -232,7 +259,11 @@ GameManager.prototype.move = function (direction) {
       self.actuator.updateCurrentlyUnlocked(self.tileTypes);
     } // mode 3
 
-    this.addRandomTile();
+      if (this.cheatEasy) {
+        this.addEasyTile();
+      } else {
+        this.addRandomTile();
+      }
 
     if (!this.movesAvailable()) { // Game over!
       if ((this.gameMode & 3) == 3)
@@ -287,11 +318,9 @@ GameManager.prototype.getVector = function (direction) {
 // Build a list of positions to traverse in the right order
 GameManager.prototype.buildTraversals = function (vector) {
   var traversals = { x: [], y: [] };
-  
-  for (var pos = 0; pos < this.xsize; pos++) {
+
+  for (var pos = 0; pos < this.size; pos++) {
     traversals.x.push(pos);
-  }
-  for (var pos = 0; pos < this.ysize; pos++) {
     traversals.y.push(pos);
   }
 
@@ -328,8 +357,8 @@ GameManager.prototype.tileMatchesAvailable = function () {
 
   var tile;
 
-  for (var x = 0; x < this.xsize; x++) {
-    for (var y = 0; y < this.ysize; y++) {
+  for (var x = 0; x < this.size; x++) {
+    for (var y = 0; y < this.size; y++) {
       tile = this.grid.cellContent({ x: x, y: y });
 
       if (tile) {
