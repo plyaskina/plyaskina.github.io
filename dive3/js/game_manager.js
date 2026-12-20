@@ -3,7 +3,6 @@ function GameManager(size, InputManager, Actuator, ScoreManager) {
   this.inputManager = new InputManager;
   this.scoreManager = new ScoreManager;
   this.actuator     = new Actuator;
-  this.cheatEasy    = true;
 
   this.startTiles   = 3;
 
@@ -53,36 +52,10 @@ GameManager.prototype.addStartTiles = function () {
   }
 };
 
-// Adds a well-tempered tile in a random position
-GameManager.prototype.addEasyTile = function () {
-  if (this.grid.cellsAvailable()) {
-    var cell = this.grid.randomAvailableCell();
-
-    // Find good value
-    var values = this.grid.cellValues([
-      { x: cell.x - 1, y: cell.y },
-      { x: cell.x, y: cell.y - 1 },
-      { x: cell.x + 1, y: cell.y },
-      { x: cell.x, y: cell.y + 1 }]);
-    if (values.length == 0) {
-      values = this.grid.cellValues([
-        { x: cell.x - 1, y: cell.y - 1 },
-        { x: cell.x - 1, y: cell.y + 1 },
-        { x: cell.x + 1, y: cell.y - 1 },
-        { x: cell.x + 1, y: cell.y + 1 }]);
-    }
-    values.push(2);
-    value = values[Math.floor(Math.random() * values.length)];
-
-    var tile = new Tile(cell, value);
-    this.grid.insertTile(tile);
-  }
-};
-
 // Adds a tile in a random position
 GameManager.prototype.addRandomTile = function () {
   if (this.grid.cellsAvailable()) {
-    var value = Math.random() < 0.9 ? this.tileTypes[Math.floor(Math.random() * this.tileTypes.length)] : 1;
+    var value = Math.random() < 0.6 ? this.tileTypes[Math.floor(Math.random() * this.tileTypes.length)] : 1;
     var tile = new Tile(this.grid.randomAvailableCell(), value);
 
     this.grid.insertTile(tile);
@@ -258,11 +231,7 @@ GameManager.prototype.move = function (direction) {
       self.actuator.updateCurrentlyUnlocked(self.tileTypes);
     } // mode 3
 
-      if (this.cheatEasy) {
-        this.addEasyTile();
-      } else {
-        this.addRandomTile();
-      }
+    this.addRandomTile();
 
     if (!this.movesAvailable()) { // Game over!
       if ((this.gameMode & 3) == 3)
